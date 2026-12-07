@@ -120,7 +120,7 @@ O servidor e os algoritmos utilizam módulos da biblioteca padrão do Python. Po
 Clone o repositório utilizando o endereço do projeto na organização da disciplina:
 
 ```bash
-git clone URL_DO_REPOSITORIO
+git clone https://github.com/eda2-2026/G4_Grafos_EDA2-2026.2.git
 ```
 
 Entre na pasta do repositório clonado, onde se encontra o arquivo `app.py`, e execute a aplicação:
