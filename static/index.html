@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="utf-8">
+  <meta content="width=device-width,initial-scale=1" name="viewport">
+  <title>
+   RouteSafe | Rotas de emerg&ecirc;ncia
+  </title>
+  <link href="/style.css" rel="stylesheet">
+ </head>
+ <body>
+  <header>
+   <div class="brand">
+    <span class="logo">
+     +
+    </span>
+    <div>
+     <strong>
+      RouteSafe
+     </strong>
+     <small>
+      EDA2 / Algoritmos em grafos
+     </small>
+    </div>
+   </div>
+   <span class="tag">
+    SIMULA&Ccedil;&Atilde;O ACAD&Ecirc;MICA
+   </span>
+  </header>
+  <main>
+   <div class="intro">
+    <p class="eyebrow">
+     MOBILIDADE E ACESSIBILIDADE
+    </p>
+    <h1>
+     Rotas de emerg&ecirc;ncia
+    </h1>
+    <p>
+     Encontre o hospital alcan&ccedil;&aacute;vel com menos trechos de rua e simule interdi&ccedil;&otilde;es na rede de vias.
+    </p>
+   </div>
+   <div class="layout">
+    <aside class="panel">
+     <h2>
+      Configurar cen&aacute;rio
+     </h2>
+     <label for="origin">
+      Ponto de partida
+     </label>
+     <select id="origin">
+     </select>
+     <label for="destination">
+      Destino
+     </label>
+     <select id="destination">
+      <option value="auto">
+       Hospital com menos trechos
+      </option>
+     </select>
+     <div class="separator">
+     </div>
+     <h3>
+      Interdi&ccedil;&atilde;o de vias
+     </h3>
+     <p class="hint">
+      Clique em uma via do mapa ou marque abaixo para bloquear ou liberar.
+     </p>
+     <div class="edges" id="edges">
+     </div>
+     <button id="calculate">
+      Calcular rota
+     </button>
+     <button class="secondary" id="reset">
+      Limpar interdi&ccedil;&otilde;es
+     </button>
+    </aside>
+    <section>
+     <div class="panel map-panel">
+      <div class="map-head">
+       <div>
+        <h2>
+         Rede vi&aacute;ria
+        </h2>
+        <p class="hint">
+         Grafo n&atilde;o direcionado e n&atilde;o ponderado
+        </p>
+       </div>
+       <span id="status" role="status">
+        Carregando&hellip;
+       </span>
+      </div>
+      <svg aria-label="Grafo interativo de vias" id="map" role="group" viewbox="0 0 620 475">
+      </svg>
+      <div class="route-controls">
+       <label for="route-algorithm">
+        Rota exibida no mapa
+       </label>
+       <select id="route-algorithm">
+        <option value="bfs">
+         BFS &mdash; menor n&uacute;mero de trechos
+        </option>
+        <option value="dfs">
+         DFS &mdash; caminho pela profundidade
+        </option>
+       </select>
+      </div>
+      <div class="legend">
+       <span>
+        <i class="route" id="route-swatch">
+        </i>
+        <span id="route-legend">
+         Rota BFS
+        </span>
+       </span>
+       <span>
+        <i class="blocked">
+        </i>
+        Interditada
+       </span>
+       <span>
+        <i class="hospital">
+        </i>
+        Hospital
+       </span>
+       <span>
+        <i class="unreachable">
+        </i>
+        Inalcan&ccedil;&aacute;vel
+       </span>
+      </div>
+     </div>
+     <div class="metrics">
+      <div class="panel">
+       <small>
+        BFS &middot; TRECHOS
+       </small>
+       <strong id="segments">
+        &mdash;
+       </strong>
+       <p id="target">
+        &mdash;
+       </p>
+      </div>
+      <div class="panel">
+       <small>
+        BFS &middot; ALCAN&Ccedil;ABILIDADE
+       </small>
+       <strong id="reachable">
+        &mdash;
+       </strong>
+       <p id="hospitals">
+        &mdash;
+       </p>
+      </div>
+      <div class="panel">
+       <small>
+        VIAS INTERDITADAS
+       </small>
+       <strong id="count">
+        0
+       </strong>
+       <p>
+        Bloqueios ativos
+       </p>
+      </div>
+     </div>
+     <div class="panel result">
+      <h2>
+       Resultado dos algoritmos
+      </h2>
+      <p>
+       <b>
+        Caminho com menos trechos:
+       </b>
+       <span id="path">
+        &mdash;
+       </span>
+      </p>
+      <p>
+       <b>
+        Ordem de visita DFS:
+       </b>
+       <span id="dfs">
+        &mdash;
+       </span>
+      </p>
+      <p>
+       <b>
+        Ordem de visita BFS:
+       </b>
+       <span id="bfs">
+        &mdash;
+       </span>
+      </p>
+      <p>
+       <b>
+        Componentes conectados:
+       </b>
+       <span id="components">
+        &mdash;
+       </span>
+      </p>
+      <p>
+       <b>
+        N&iacute;veis BFS:
+       </b>
+       <span id="levels">
+        &mdash;
+       </span>
+      </p>
+     </div>
+     <div class="panel comparison">
+      <h2>
+       Compara&ccedil;&atilde;o entre BFS e DFS
+      </h2>
+      <p class="hint">
+       Mesmo cen&aacute;rio e mesmo hospital de destino. As duas buscas percorrem todos os locais alcan&ccedil;&aacute;veis.
+      </p>
+      <div class="comparison-scroll">
+       <table>
+        <thead>
+         <tr>
+          <th scope="col">
+           Crit&eacute;rio
+          </th>
+          <th scope="col">
+           BFS
+          </th>
+          <th scope="col">
+           DFS
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <th scope="row">
+           Estrutura
+          </th>
+          <td>
+           Fila
+          </td>
+          <td>
+           Pilha
+          </td>
+         </tr>
+         <tr>
+          <th scope="row">
+           Caminho encontrado
+          </th>
+          <td id="compare-bfs-path">
+           &mdash;
+          </td>
+          <td id="compare-dfs-path">
+           &mdash;
+          </td>
+         </tr>
+         <tr>
+          <th scope="row">
+           Trechos
+          </th>
+          <td id="compare-bfs-segments">
+           &mdash;
+          </td>
+          <td id="compare-dfs-segments">
+           &mdash;
+          </td>
+         </tr>
+         <tr>
+          <th scope="row">
+           V&eacute;rtices visitados
+          </th>
+          <td id="compare-bfs-visited">
+           &mdash;
+          </td>
+          <td id="compare-dfs-visited">
+           &mdash;
+          </td>
+         </tr>
+         <tr>
+          <th scope="row">
+           Tempo mediano (&micro;s)
+          </th>
+          <td id="compare-bfs-time">
+           &mdash;
+          </td>
+          <td id="compare-dfs-time">
+           &mdash;
+          </td>
+         </tr>
+         <tr>
+          <th scope="row">
+           Complexidade temporal
+          </th>
+          <td>
+           O(V + E)
+          </td>
+          <td>
+           O(V + E)
+          </td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+      <p id="compare-summary" role="status">
+       &mdash;
+      </p>
+      <p class="hint">
+       Tempo: mediana de 7 rodadas de 100 execu&ccedil;&otilde;es por algoritmo, com altern&acirc;ncia da ordem. Inclui a busca e a reconstru&ccedil;&atilde;o do caminho; n&atilde;o inclui a API nem a renderiza&ccedil;&atilde;o. Tempos podem variar a cada execu&ccedil;&atilde;o.
+      </p>
+     </div>
+    </section>
+   </div>
+   <footer>
+    Dados fict&iacute;cios para fins did&aacute;ticos. N&atilde;o utilizar para navega&ccedil;&atilde;o ou atendimento de emerg&ecirc;ncias reais.
+   </footer>
+  </main>
+  <script src="/app.js">
+  </script>
+ </body>
+</html>
